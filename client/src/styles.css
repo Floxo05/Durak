@@ -1841,3 +1841,88 @@ input:focus {
     opacity: 0;
   }
 }
+
+/* ---------- finished bout lingers, then is swept away ---------- */
+.pair.ghost {
+  pointer-events: none;
+  animation: ghostBito 1.8s ease-in forwards;
+  animation-delay: 0s;
+}
+.pair.ghost.pickup {
+  animation-name: ghostPickup;
+}
+.pair.ghost.pickup.to-me {
+  animation-name: ghostPickupMe;
+}
+@keyframes ghostBito {
+  0%,
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-30vw - var(--i) * 40px), 6vh) rotate(-35deg) scale(0.45);
+    opacity: 0;
+  }
+}
+@keyframes ghostPickup {
+  0%,
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-34vh) scale(0.35) rotate(10deg);
+    opacity: 0;
+  }
+}
+@keyframes ghostPickupMe {
+  0%,
+  62% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(40vh) scale(0.6) rotate(-8deg);
+    opacity: 0;
+  }
+}
+.ghost-stamp {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  z-index: 5;
+  pointer-events: none;
+  font-family: var(--display);
+  font-size: clamp(13px, 1.9vw, 20px);
+  padding: 2px 12px;
+  border-radius: 12px;
+  border: 3px solid currentColor;
+  background: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: ghostStamp 1.8s ease-out forwards;
+}
+.ghost-stamp.bito {
+  color: #7cfc9a;
+}
+.ghost-stamp.pickup {
+  color: #ff8a8a;
+}
+@keyframes ghostStamp {
+  0% {
+    transform: translate(-50%, calc(-100% - 10px)) rotate(-4deg) scale(1.8);
+    opacity: 0;
+  }
+  14%,
+  62% {
+    transform: translate(-50%, calc(-100% - 10px)) rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, calc(-100% - 10px)) rotate(-4deg) scale(0.9);
+    opacity: 0;
+  }
+}

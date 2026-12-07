@@ -3,9 +3,20 @@ import { useI18n } from '../i18n';
 import { api } from '../net';
 import { play } from '../sound';
 import { beats, cardId, sameCard, SUIT_SYMBOL, type Card } from '../../../shared/cards';
-import { HAND_SIZE, REACTIONS, type PlayerView, type RoomView } from '../../../shared/protocol';
+import { HAND_SIZE, REACTIONS, type PlayerView, type RoomView, type TablePair } from '../../../shared/protocol';
 import { PlayingCard } from './Card';
 import { Avatar, LangSwitch, Logo, MuteButton, RulesModal, useCountdown } from './ui';
+
+/** how long the finished bout stays visible before it is swept away */
+const GHOST_MS = 1800;
+
+interface Ghost {
+  key: number;
+  pairs: TablePair[];
+  kind: 'bito' | 'pickup';
+  who: string;
+  toMe: boolean;
+}
 
 export interface FloatingReaction {
   key: number;
@@ -189,6 +200,11 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
     if (selected && (!view.hand.some((c) => sameCard(c, selected)) || !playable(selected))) setSelected(null);
   });
 
+  // keep the last bout on screen for a moment after it ends
+  const lastTable = useRef<TablePair[]>(g.table);
+  const lastDefender = useRef(g.defenderId);
+  const [ghost, setGhost] = useState<Ghost | null>(null);
+
   // sounds + toasts for game events
   const lastSeq = useRef<number>(g.event?.seq ?? 0);
   useEffect(() => {
@@ -196,6 +212,13 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
     if (!ev || ev.seq === lastSeq.current) return;
     lastSeq.current = ev.seq;
     const who = name(ev.playerId);
+    if ((ev.type === 'bito' || ev.type === 'pickup' || ev.type === 'end') && g.table.length === 0 && lastTable.current.length) {
+      const key = ev.seq;
+      const kind = ev.type === 'pickup' ? 'pickup' : 'bito';
+      const def = ev.type === 'end' ? lastDefender.current : ev.playerId;
+      setGhost({ key, pairs: lastTable.current, kind, who: name(def), toMe: def === me });
+      setTimeout(() => setGhost((cur) => (cur?.key === key ? null : cur)), GHOST_MS);
+    }
     switch (ev.type) {
       case 'attack':
       case 'defend':
@@ -230,6 +253,15 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g.event?.seq]);
+
+  // remember the current bout (runs after the event effect above)
+  useEffect(() => {
+    if (g.table.length) {
+      lastTable.current = g.table;
+      lastDefender.current = g.defenderId;
+    }
+  });
+  const showGhost = ghost !== null && g.table.length === 0;
 
   // ping when it becomes my turn
   const myTurn = !g.finished && g.timerFor.includes(me);
@@ -358,7 +390,24 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
           </div>
 
           <div className={`battlefield ${g.taking ? 'taking' : ''}`}>
-            {g.table.length === 0 && !g.finished && (
+            {showGhost && (
+              <>
+                <div key={`s${ghost.key}`} className={`ghost-stamp ${ghost.kind}`}>
+                  {ghost.kind === 'bito' ? `🧹 ${t('game.pass')}` : `✋ ${ghost.who} ${t('game.taking')}`}
+                </div>
+                {ghost.pairs.map((pair, i) => (
+                  <div
+                    key={`g${ghost.key}-${cardId(pair.attack)}`}
+                    className={`pair ghost ${ghost.kind} ${ghost.toMe ? 'to-me' : ''}`}
+                    style={{ ['--i' as string]: i }}
+                  >
+                    <PlayingCard card={pair.attack} className="attack" />
+                    {pair.defense && <PlayingCard card={pair.defense} className="defense" />}
+                  </div>
+                ))}
+              </>
+            )}
+            {g.table.length === 0 && !g.finished && !showGhost && (
               <div className="battle-hint">
                 ⚔️ {name(g.attackerId)} ➜ 🛡️ {name(g.defenderId)}
               </div>
@@ -459,7 +508,7 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
         </div>
       </div>
 
-      {g.finished && (
+      {g.finished && !showGhost && (
         <div className="end-overlay">
           <div className="end-card">
             {durak ? (
