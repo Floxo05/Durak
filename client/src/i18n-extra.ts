@@ -100,6 +100,14 @@ export const no: Dict = {
   'rules.6': 'Klarer forsvareren ikke å stikke, tas alt opp og turen går tapt. Deretter trekker alle opp til 6 kort igjen.',
   'rules.7': 'Tidtaker: treg forsvarer → tar opp. Treg angriper → det laveste kortet spilles automatisk.',
   'common.close': 'Lukk',
+  'avatar.title': 'Velg utseendet ditt',
+  'avatar.character': 'Figur',
+  'avatar.hat': 'Hatt',
+  'avatar.color': 'Farge',
+  'avatar.random': 'Tilfeldig',
+  'avatar.done': 'Ser bra ut!',
+  'avatar.edit': 'Endre avatar',
+  'avatar.shame': 'Durak forrige runde',
 };
 
 export const tr: Dict = {
@@ -201,6 +209,14 @@ export const tr: Dict = {
   'rules.6': 'Yenemezse bütün kartları alır ve sırasını kaybeder. Ardından herkes yeniden 6 karta tamamlar.',
   'rules.7': 'Süre: Savunan yavaşsa → kartları alır. Saldıran yavaşsa → en düşük kartı otomatik oynanır.',
   'common.close': 'Kapat',
+  'avatar.title': 'Görünümünü seç',
+  'avatar.character': 'Karakter',
+  'avatar.hat': 'Şapka',
+  'avatar.color': 'Renk',
+  'avatar.random': 'Rastgele',
+  'avatar.done': 'Harika!',
+  'avatar.edit': 'Avatarı değiştir',
+  'avatar.shame': 'Son elin Durak’ı',
 };
 
 export const it: Dict = {
@@ -302,4 +318,12 @@ export const it: Dict = {
   'rules.6': 'Se non riesce a battere, raccoglie tutto e salta il turno. Poi tutti pescano fino ad avere di nuovo 6 carte.',
   'rules.7': 'Timer: difensore lento → raccoglie. Attaccante lento → viene giocata la sua carta più bassa.',
   'common.close': 'Chiudi',
+  'avatar.title': 'Scegli il tuo look',
+  'avatar.character': 'Personaggio',
+  'avatar.hat': 'Cappello',
+  'avatar.color': 'Colore',
+  'avatar.random': 'A caso',
+  'avatar.done': 'Perfetto!',
+  'avatar.edit': 'Cambia avatar',
+  'avatar.shame': 'Durak dell’ultima mano',
 };

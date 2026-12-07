@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LANGS, useI18n } from '../i18n';
 import { isMuted, play, setMuted } from '../sound';
+import { CHARACTERS, COLORS, HATS, type AvatarSpec } from '../../../shared/avatars';
 
 export function hue(id: string) {
   let h = 0;
@@ -13,7 +14,47 @@ export function initials(name: string) {
   return (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
 }
 
-export function Avatar({ id, name, size = 44, dim }: { id: string; name: string; size?: number; dim?: boolean }) {
+export const avatarBg = (c: number) => {
+  const h = COLORS[c] ?? 0;
+  return `radial-gradient(circle at 32% 26%, hsl(${h} 95% 78%), hsl(${h} 72% 55%) 55%, hsl(${(h + 25) % 360} 68% 36%))`;
+};
+
+interface AvatarProps {
+  id: string;
+  name: string;
+  size?: number;
+  dim?: boolean;
+  avatar?: AvatarSpec;
+  /** wears the badge of shame (Durak of the last game) */
+  shame?: boolean;
+  shameTitle?: string;
+}
+
+export function Avatar({ id, name, size = 44, dim, avatar, shame, shameTitle }: AvatarProps) {
+  if (avatar) {
+    const hat = HATS[avatar.h];
+    return (
+      <div
+        className={`avatar emoji-avatar ${dim ? 'dim' : ''}`}
+        style={{ width: size, height: size, background: avatarBg(avatar.c) }}
+        title={name}
+      >
+        <span className="av-face" style={{ fontSize: size * 0.6 }}>
+          {CHARACTERS[avatar.e]}
+        </span>
+        {hat && (
+          <span className="av-hat" style={{ fontSize: size * 0.46, top: -size * 0.34 }}>
+            {hat}
+          </span>
+        )}
+        {shame && (
+          <span className="av-shame" style={{ fontSize: Math.max(12, size * 0.34) }} title={shameTitle}>
+            🃏
+          </span>
+        )}
+      </div>
+    );
+  }
   const h = hue(id);
   return (
     <div

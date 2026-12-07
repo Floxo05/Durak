@@ -103,6 +103,14 @@ const de: Dict = {
   'rules.6': 'Kann er nicht schlagen, nimmt er alles auf und setzt aus. Danach ziehen alle wieder auf 6 Karten nach.',
   'rules.7': 'Timer: Verteidiger zu langsam → er nimmt auf. Angreifer zu langsam → seine niedrigste Karte wird gespielt.',
   'common.close': 'Schließen',
+  'avatar.title': 'Wähle deinen Look',
+  'avatar.character': 'Figur',
+  'avatar.hat': 'Hut',
+  'avatar.color': 'Farbe',
+  'avatar.random': 'Würfeln',
+  'avatar.done': 'Passt!',
+  'avatar.edit': 'Avatar ändern',
+  'avatar.shame': 'Durak der letzten Runde',
 };
 
 const fr: Dict = {
@@ -204,6 +212,14 @@ const fr: Dict = {
   'rules.6': 'S’il ne peut pas battre, il ramasse tout et passe son tour. Ensuite chacun repioche jusqu’à 6 cartes.',
   'rules.7': 'Chrono : défenseur trop lent → il ramasse. Attaquant trop lent → sa plus petite carte est jouée.',
   'common.close': 'Fermer',
+  'avatar.title': 'Choisis ton look',
+  'avatar.character': 'Personnage',
+  'avatar.hat': 'Chapeau',
+  'avatar.color': 'Couleur',
+  'avatar.random': 'Au hasard',
+  'avatar.done': 'C’est parfait !',
+  'avatar.edit': 'Changer d’avatar',
+  'avatar.shame': 'Durak de la dernière manche',
 };
 
 const en: Dict = {
@@ -305,6 +321,14 @@ const en: Dict = {
   'rules.6': 'If they cannot beat, they pick everything up and lose their turn. Then everyone draws back up to 6.',
   'rules.7': 'Timer: slow defender → picks up. Slow attacker → their lowest card is played.',
   'common.close': 'Close',
+  'avatar.title': 'Pick your look',
+  'avatar.character': 'Character',
+  'avatar.hat': 'Hat',
+  'avatar.color': 'Colour',
+  'avatar.random': 'Shuffle',
+  'avatar.done': 'Looks good!',
+  'avatar.edit': 'Change avatar',
+  'avatar.shame': 'Durak of the last round',
 };
 
 export const DICTS: Record<Lang, Dict> = { de, fr, en, it, no, tr };

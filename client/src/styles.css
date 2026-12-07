@@ -807,6 +807,7 @@ input:focus {
 }
 .seat-avatar {
   position: relative;
+  margin-top: 10px;
   width: 62px;
   height: 62px;
   display: grid;
@@ -1391,9 +1392,7 @@ input:focus {
     height: 50px;
   }
   .seat-avatar .avatar {
-    width: 38px !important;
-    height: 38px !important;
-    font-size: 14px !important;
+    transform: scale(0.79);
   }
   .seat-avatar .timer-ring {
     width: 50px;
@@ -1508,11 +1507,10 @@ input:focus {
   .seat-avatar {
     width: 44px;
     height: 44px;
+    margin-top: 6px;
   }
   .seat-avatar .avatar {
-    width: 34px !important;
-    height: 34px !important;
-    font-size: 13px !important;
+    transform: scale(0.7);
   }
   .seat-avatar .timer-ring {
     width: 44px;
@@ -1566,5 +1564,280 @@ input:focus {
   }
   .stamp {
     font-size: 36px;
+  }
+}
+
+/* ---------- emoji avatars ---------- */
+.emoji-avatar {
+  position: relative;
+  overflow: visible;
+  text-shadow: none;
+}
+.av-face {
+  line-height: 1;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.3));
+  display: inline-block;
+  transform-origin: 50% 85%;
+}
+.av-hat {
+  position: absolute;
+  left: 50%;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-14deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  z-index: 2;
+}
+.av-shame {
+  position: absolute;
+  left: -8%;
+  bottom: -10%;
+  line-height: 1;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  animation: shameSwing 2.4s ease-in-out infinite;
+  z-index: 3;
+}
+@keyframes shameSwing {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.emoji-avatar:hover .av-face {
+  animation: wiggle 0.5s ease-in-out;
+}
+@keyframes wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+/* the player whose turn it is bobs impatiently */
+.seat.active .av-face,
+.me-avatar.my-turn .av-face {
+  animation: bob 0.9s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-12%) rotate(-4deg);
+  }
+}
+/* players who are out celebrate */
+.seat.is-out .av-face {
+  animation: party 2.6s ease-in-out infinite;
+}
+@keyframes party {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: rotate(-20deg) scale(1.15);
+  }
+  90% {
+    transform: rotate(20deg) scale(1.15);
+  }
+}
+/* the Durak on the end screen is a little dizzy */
+.results li.loser .av-face {
+  animation: dizzy 1.4s ease-in-out infinite;
+}
+@keyframes dizzy {
+  25% {
+    transform: rotate(-16deg) translateX(-6%);
+  }
+  75% {
+    transform: rotate(16deg) translateX(6%);
+  }
+}
+
+/* avatar as a button (home + lobby) */
+.name-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+.name-row .field {
+  flex: 1;
+  min-width: 0;
+}
+.avatar-btn {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.avatar-btn.small {
+  margin-top: 0;
+}
+.avatar-btn:hover {
+  transform: scale(1.07) rotate(-3deg);
+}
+.avatar-btn:active {
+  transform: scale(0.94);
+}
+.avatar-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.edit-pin {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  font-size: 12px;
+  background: var(--gold);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 4;
+}
+.avatar-btn.small .edit-pin {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+/* picker */
+.avatar-modal {
+  max-width: 460px;
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+.avatar-modal h2 {
+  margin-bottom: 0;
+}
+.av-stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px 0 6px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 60%, rgba(244, 201, 93, 0.18), transparent 65%);
+}
+.av-preview {
+  animation: boing 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.av-preview .av-hat {
+  animation: hatDrop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.av-preview.rolling {
+  animation: spinRoll 0.3s linear;
+}
+@keyframes boing {
+  from {
+    transform: scale(0.75) rotate(-8deg);
+  }
+}
+@keyframes hatDrop {
+  from {
+    transform: translate(-50%, -40px) rotate(-40deg);
+    opacity: 0;
+  }
+}
+@keyframes spinRoll {
+  from {
+    transform: rotateY(180deg) scale(0.9);
+  }
+}
+.av-name {
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--gold);
+  min-height: 24px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.dice:not(:disabled):hover {
+  transform: rotate(-6deg) scale(1.05);
+}
+.av-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 4px;
+  border-radius: 12px;
+}
+.av-tab {
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 4px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.av-tab span {
+  font-size: 18px;
+}
+.av-tab.on {
+  background: linear-gradient(180deg, var(--gold), var(--gold-2));
+  color: #2a1a05;
+}
+.av-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.av-opt {
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 26px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s, background 0.15s;
+  animation: optIn 0.3s both;
+  animation-delay: var(--d, 0ms);
+}
+.av-opt:hover {
+  transform: scale(1.15) rotate(-6deg);
+  background: rgba(255, 255, 255, 0.16);
+}
+.av-opt.on {
+  border-color: var(--gold);
+  background: rgba(244, 201, 93, 0.22);
+  transform: scale(1.08);
+}
+.av-opt.swatch {
+  border-radius: 50%;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.av-opt.swatch.on {
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.no-hat {
+  font-size: 18px;
+  opacity: 0.6;
+}
+@keyframes optIn {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
   }
 }

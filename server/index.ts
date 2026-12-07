@@ -94,7 +94,7 @@ io.on('connection', (socket: Socket) => {
     ctx.player = undefined;
   };
 
-  socket.on('join', (msg: { code?: string; create?: boolean; name?: string; token?: string }, ackRaw) => {
+  socket.on('join', (msg: { code?: string; create?: boolean; name?: string; token?: string; avatar?: unknown }, ackRaw) => {
     const ack = safeAck(ackRaw);
     const token = String(msg?.token ?? '').slice(0, 64);
     if (token.length < 16) return ack({ ok: false, error: 'err.invalid' });
@@ -111,7 +111,7 @@ io.on('connection', (socket: Socket) => {
       room = rooms.get(String(msg?.code ?? '').toUpperCase().trim());
       if (!room) return ack({ ok: false, error: 'err.roomNotFound' });
     }
-    const res = room.join(token, name);
+    const res = room.join(token, name, msg?.avatar);
     if (typeof res === 'string') return ack({ ok: false, error: res });
 
     if (ctx.room !== room || ctx.player !== res) leaveCurrent();
@@ -135,6 +135,16 @@ io.on('connection', (socket: Socket) => {
       broadcast(room);
     };
 
+  let lastAvatar = 0;
+  socket.on(
+    'avatar',
+    withRoom<unknown>((room, p, a) => {
+      const now = Date.now();
+      if (now - lastAvatar < 150) return 'err.invalid'; // no spam
+      lastAvatar = now;
+      return room.setAvatar(p.id, a);
+    }),
+  );
   socket.on('settings', withRoom<Partial<Settings>>((room, p, s) => room.updateSettings(p.id, s ?? {})));
   socket.on('start', withRoom<void>((room, p) => room.start(p.id)));
   socket.on('action', withRoom<GameAction>((room, p, a) => (a ? room.act(p.id, a) : 'err.invalid')));

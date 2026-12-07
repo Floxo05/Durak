@@ -4,6 +4,7 @@ import { api } from '../net';
 import { deckSize, RANK_LABEL } from '../../../shared/cards';
 import { HAND_SIZE, TIMER_OPTIONS, type RoomView } from '../../../shared/protocol';
 import { Avatar, LangSwitch, Logo, MuteButton, RulesModal } from './ui';
+import { AvatarPicker } from './AvatarPicker';
 
 const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -11,6 +12,8 @@ export function Lobby({ view, onError, onLeave }: { view: RoomView; onError: (e:
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [rules, setRules] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const mePlayer = view.players.find((p) => p.id === view.you);
   const isHost = view.you === view.hostId;
   const s = view.settings;
   const seated = view.players.filter((p) => !p.spectator);
@@ -75,7 +78,22 @@ export function Lobby({ view, onError, onLeave }: { view: RoomView; onError: (e:
           <ul className="player-list">
             {view.players.map((p) => (
               <li key={p.id} className={p.connected ? '' : 'offline'}>
-                <Avatar id={p.id} name={p.name} size={38} dim={!p.connected} />
+                {p.id === view.you ? (
+                  <button className="avatar-btn small" onClick={() => setPicking(true)} title={t('avatar.edit')}>
+                    <Avatar id={p.id} name={p.name} size={38} avatar={p.avatar} shame={p.id === view.lastDurakId} shameTitle={t('avatar.shame')} />
+                    <span className="edit-pin">✏️</span>
+                  </button>
+                ) : (
+                  <Avatar
+                    id={p.id}
+                    name={p.name}
+                    size={38}
+                    dim={!p.connected}
+                    avatar={p.avatar}
+                    shame={p.id === view.lastDurakId}
+                    shameTitle={t('avatar.shame')}
+                  />
+                )}
                 <span className="pname">
                   {p.name}
                   {p.id === view.you && <em className="muted"> ({t('lobby.you')})</em>}
@@ -186,6 +204,17 @@ export function Lobby({ view, onError, onLeave }: { view: RoomView; onError: (e:
         )}
       </footer>
       {rules && <RulesModal onClose={() => setRules(false)} />}
+      {picking && mePlayer && (
+        <AvatarPicker
+          value={mePlayer.avatar}
+          name={mePlayer.name}
+          onDone={async (a) => {
+            setPicking(false);
+            const r = await api.avatar(a);
+            if (!r.ok && r.error) onError(r.error);
+          }}
+        />
+      )}
     </div>
   );
 }

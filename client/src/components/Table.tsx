@@ -95,7 +95,15 @@ function Seat({
       </div>
       <div className="seat-avatar">
         {timed && <TimerRing deadline={g.deadline!} total={total} offset={offset} size={62} />}
-        <Avatar id={p.id} name={p.name} size={48} dim={!p.connected} />
+        <Avatar
+          id={p.id}
+          name={p.name}
+          size={48}
+          dim={!p.connected}
+          avatar={p.avatar}
+          shame={p.id === view.lastDurakId && !g.finished}
+          shameTitle={t('avatar.shame')}
+        />
         {role && <span className={`role-badge ${role}`}>{role === 'def' ? '🛡️' : role === 'att' ? '⚔️' : '🗡️'}</span>}
         {p.isHost && <span className="crown">👑</span>}
         {reactions
@@ -389,8 +397,15 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
       <div className="me-area">
         <div className="me-bar">
           {amSeated && mePlayer && (
-            <div className={`me-avatar ${isDef ? 'def' : isAtt ? 'att' : isCo ? 'co' : ''}`}>
-              <Avatar id={me} name={mePlayer.name} size={40} />
+            <div className={`me-avatar ${isDef ? 'def' : isAtt ? 'att' : isCo ? 'co' : ''} ${myTurn ? 'my-turn' : ''}`}>
+              <Avatar
+                id={me}
+                name={mePlayer.name}
+                size={40}
+                avatar={mePlayer.avatar}
+                shame={me === view.lastDurakId && !g.finished}
+                shameTitle={t('avatar.shame')}
+              />
               {(isDef || isAtt || isCo) && (
                 <span className={`role-badge ${isDef ? 'def' : isAtt ? 'att' : 'co'}`}>{isDef ? '🛡️' : isAtt ? '⚔️' : '🗡️'}</span>
               )}
@@ -467,7 +482,7 @@ export function Table({ view, offset, reactions, onError, onToast, onLeave, onSh
                     <span className="medal">
                       {p.id === g.durakId ? '🤡' : p.place === 1 ? '🥇' : p.place === 2 ? '🥈' : p.place === 3 ? '🥉' : '🏅'}
                     </span>
-                    <Avatar id={p.id} name={p.name} size={30} />
+                    <Avatar id={p.id} name={p.name} size={30} avatar={p.avatar} />
                     <span className="pname">{p.name}</span>
                     {p.durakCount > 0 && <span className="muted">🤡×{p.durakCount}</span>}
                   </li>

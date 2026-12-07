@@ -1,5 +1,6 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { DurakGame } from './game';
+import { cleanAvatar, randomAvatar, type AvatarSpec } from '../shared/avatars';
 import { SUITS, deckSize, sortHand, type Card } from '../shared/cards';
 import {
   DEFAULT_SETTINGS,
@@ -19,6 +20,7 @@ export interface RPlayer {
   spectator: boolean;
   durakCount: number;
   disconnectedAt: number | null;
+  avatar: AvatarSpec;
 }
 
 /** how long a disconnected player's turn waits when the room has no timer */
@@ -78,11 +80,13 @@ export class Room {
     return this.players.filter((p) => !p.spectator);
   }
 
-  join(token: string, name: string): RPlayer | string {
+  join(token: string, name: string, avatarRaw?: unknown): RPlayer | string {
     this.lastActivity = Date.now();
+    const avatar = cleanAvatar(avatarRaw);
     const existing = this.byToken(token);
     if (existing) {
       if (name) existing.name = name;
+      if (avatar) existing.avatar = avatar;
       return existing;
     }
     if (!name) return 'err.nameRequired';
@@ -98,6 +102,7 @@ export class Room {
       spectator,
       durakCount: 0,
       disconnectedAt: null,
+      avatar: avatar ?? randomAvatar(),
     };
     this.players.push(p);
     if (!this.hostId) this.hostId = p.id;
@@ -145,6 +150,14 @@ export class Room {
   private pickHost() {
     const next = this.players.find((p) => p.sockets.size > 0 && !p.token.startsWith('left-')) ?? this.players[0];
     this.hostId = next?.id ?? '';
+  }
+
+  setAvatar(id: string, raw: unknown): string | null {
+    const p = this.byId(id);
+    const avatar = cleanAvatar(raw);
+    if (!p || !avatar) return 'err.invalid';
+    p.avatar = avatar;
+    return null;
   }
 
   updateSettings(by: string, s: Partial<Settings>): string | null {
@@ -257,6 +270,7 @@ export class Room {
       place: gp(p.id)?.place ?? null,
       spectator: p.spectator,
       durakCount: p.durakCount,
+      avatar: p.avatar,
     }));
     // order players by seat in the running game, spectators last
     if (g) {
@@ -277,6 +291,7 @@ export class Room {
       hand: mine && g ? sortHand(mine.hand, g.trump) : [],
       game: g ? g.view() : null,
       serverNow: Date.now(),
+      lastDurakId: this.lastDurak,
     };
   }
 }

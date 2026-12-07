@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n';
-import { LangSwitch, Logo, RulesModal } from './ui';
+import { Avatar, LangSwitch, Logo, RulesModal } from './ui';
+import { AvatarPicker } from './AvatarPicker';
+import { saveAvatar, savedAvatar } from '../net';
 import { PlayingCard } from './Card';
 
 interface Props {
@@ -24,6 +26,8 @@ export function Home({ invite, initialName, busy, onCreate, onJoin }: Props) {
   const [name, setName] = useState(initialName);
   const [code, setCode] = useState(invite ?? '');
   const [rules, setRules] = useState(false);
+  const [avatar, setAvatar] = useState(savedAvatar);
+  const [picking, setPicking] = useState(false);
   const clean = name.trim();
 
   return (
@@ -54,16 +58,22 @@ export function Home({ invite, initialName, busy, onCreate, onJoin }: Props) {
         }}
       >
         {invite && <div className="invite-note">✉️ {t('home.invited', { code: invite })}</div>}
-        <label className="field">
-          <span>{t('home.name')}</span>
-          <input
-            autoFocus
-            maxLength={16}
-            value={name}
-            placeholder={t('home.namePh')}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </label>
+        <div className="name-row">
+          <button type="button" className="avatar-btn" onClick={() => setPicking(true)} title={t('avatar.edit')}>
+            <Avatar id="me" name={clean || '?'} avatar={avatar} size={58} />
+            <span className="edit-pin">✏️</span>
+          </button>
+          <label className="field">
+            <span>{t('home.name')}</span>
+            <input
+              autoFocus
+              maxLength={16}
+              value={name}
+              placeholder={t('home.namePh')}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+        </div>
 
         {invite ? (
           <button className="btn primary big" disabled={!clean || busy} type="submit">
@@ -99,6 +109,17 @@ export function Home({ invite, initialName, busy, onCreate, onJoin }: Props) {
         )}
       </form>
       {rules && <RulesModal onClose={() => setRules(false)} />}
+      {picking && (
+        <AvatarPicker
+          value={avatar}
+          name={clean}
+          onDone={(a) => {
+            setAvatar(a);
+            saveAvatar(a);
+            setPicking(false);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client';
 import type { GameAction, Settings } from '../../shared/protocol';
+import { cleanAvatar, randomAvatar, type AvatarSpec } from '../../shared/avatars';
 
 export const socket = io({ transports: ['websocket', 'polling'] });
 
@@ -39,6 +40,20 @@ export function getToken() {
 }
 
 export const savedName = () => store.get('durak.name') ?? '';
+
+/** your look is remembered on this device; first visit gets a random one */
+export function savedAvatar(): AvatarSpec {
+  try {
+    const a = cleanAvatar(JSON.parse(store.get('durak.avatar') ?? 'null'));
+    if (a) return a;
+  } catch {
+    /* ignore */
+  }
+  const a = randomAvatar();
+  saveAvatar(a);
+  return a;
+}
+export const saveAvatar = (a: AvatarSpec) => store.set('durak.avatar', JSON.stringify(a));
 export const saveName = (n: string) => store.set('durak.name', n);
 export const savedRoom = () => store.get('durak.room', true);
 export const saveRoom = (c: string | null) => store.set('durak.room', c, true);
@@ -58,8 +73,12 @@ export function emit(event: string, payload?: unknown): Promise<AckRes> {
 }
 
 export const api = {
-  join: (code: string, name: string) => emit('join', { code, name, token: getToken() }),
-  create: (name: string) => emit('join', { create: true, name, token: getToken() }),
+  join: (code: string, name: string) => emit('join', { code, name, token: getToken(), avatar: savedAvatar() }),
+  create: (name: string) => emit('join', { create: true, name, token: getToken(), avatar: savedAvatar() }),
+  avatar: (a: AvatarSpec) => {
+    saveAvatar(a);
+    return emit('avatar', a);
+  },
   settings: (s: Partial<Settings>) => emit('settings', s),
   start: () => emit('start'),
   action: (a: GameAction) => emit('action', a),

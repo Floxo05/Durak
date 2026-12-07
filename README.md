@@ -13,6 +13,7 @@ Namen eingeben, Tisch eröffnen, Link an die Freunde schicken, losspielen.
 - 2–6 Spieler (bei 52 Karten bis 8), Zuschauer steigen in der nächsten Runde ein
 - Sofortige Updates über WebSockets, Reload bringt dich an deinen Platz zurück
 - 🇩🇪 Deutsch, 🇫🇷 Französisch, 🇬🇧 Englisch, 🇮🇹 Italienisch, 🇳🇴 Norwegisch, 🇹🇷 Türkisch: pro Spieler umschaltbar, Standard nach Browsersprache
+- Avatare zum Selbstbauen: 44 Figuren, 17 Hüte, 12 Farben, Würfel-Knopf. Der Durak der letzten Runde trägt ein 🃏-Schandmal
 - Emoji-Reaktionen, Soundeffekte, Revanche-Knopf, Durak-Zähler pro Tisch
 - Kartengrafiken: [@letele/playing-cards](https://github.com/letele/playing-cards) nach Adrian Kennards SVG-Karten (CC0)
 

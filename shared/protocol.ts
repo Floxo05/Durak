@@ -1,4 +1,5 @@
 import type { Card, Suit } from './cards';
+import type { AvatarSpec } from './avatars';
 
 export type Lang = 'de' | 'fr' | 'en' | 'it' | 'no' | 'tr';
 
@@ -34,6 +35,7 @@ export interface PlayerView {
   spectator: boolean;
   /** games lost as Durak in this room */
   durakCount: number;
+  avatar: AvatarSpec;
 }
 
 export type ActionType = 'attack' | 'defend' | 'transfer' | 'take' | 'pass';
@@ -82,6 +84,8 @@ export interface RoomView {
   hand: Card[];
   game: GameView | null;
   serverNow: number;
+  /** Durak of the previous game in this room (wears the 🃏 badge) */
+  lastDurakId: string | null;
 }
 
 export interface Reaction {
